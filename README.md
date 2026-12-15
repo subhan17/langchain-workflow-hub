@@ -1,21 +1,44 @@
-# Practice Quiz Generator (LangChain + Google Gemini)
+# LangChain Workflow Hub (`langchain-workflow-hub`)
 
-A CLI-based Practice Quiz Generator built with Python, LangChain, and the Google Gemini API. Given any topic, it uses a two-step sequential chain to generate beginner-level multiple-choice questions first, then produces an answer key with detailed explanations.
+A reusable, modular Python project built with **LangChain (LCEL)** and the **Google Gemini API**. It demonstrates how to build clean, multi-step sequential LLM pipelines that work across multiple use cases without deprecated `LLMChain` or `SequentialChain` boilerplate.
 
-## How It Works
+## Built-in Use Cases
 
-1. **Question Generation Chain (`question_chain`):** Takes a user-provided `{topic}` and generates 3 beginner-level multiple-choice questions (A–D).
-2. **Answer Generation Chain (`answer_chain`):** Takes the generated `{questions}` and produces the correct answers along with beginner-friendly explanations.
-3. **Sequential Execution (`SequentialChain`):** Connects both `LLMChain` instances so the output of step 1 automatically flows into step 2.
+1. **Practice Quiz Generator** — Generates beginner-level multiple-choice questions, then produces an answer key with detailed explanations.
+2. **Idea & Summary Generator** — Brainstorms practical ideas on a topic, then synthesizes an executive summary.
+
+## How It Works (Modern LCEL Sequential)
+
+Instead of legacy `SequentialChain`, each workflow uses LangChain Expression Language (LCEL) with `RunnablePassthrough()`:
+
+```python
+sequential_chain = (
+    {
+        "step1_output": step1_chain,
+        "topic": RunnablePassthrough(),
+    }
+    | step2_prompt
+    | llm
+    | StrOutputParser()
+)
+```
+
+1. **`step1_chain`** runs `step1_prompt | llm | StrOutputParser()` on the user's `topic`.
+2. **`RunnablePassthrough()`** preserves the original `topic` unchanged alongside `step1_output`.
+3. **`step2_prompt | llm | StrOutputParser()`** receives both `{step1_output}` and `{topic}` to generate the final output.
 
 ## Project Structure
 
 ```text
-.
-├── main.py            # Gemini LLM setup, sequential chain, and CLI runner
-├── prompts.py         # Separate prompt templates for questions and answers
-├── requirements.txt   # Project dependencies
-├── .gitignore         # Excludes .env, .venv/, and __pycache__/
+langchain-workflow-hub/
+├── chains/
+│   ├── __init__.py
+│   └── lcel_sequential.py  # Modern LCEL sequential chain builder
+├── config.py               # Loads .env and initializes the shared Gemini LLM
+├── use_cases.py            # Registry of reusable two-step prompt templates
+├── main.py                 # CLI runner for selecting and running use cases
+├── requirements.txt        # Direct project dependencies
+├── .gitignore              # Excludes .env, .venv/, and __pycache__/
 └── README.md
 ```
 
@@ -23,8 +46,8 @@ A CLI-based Practice Quiz Generator built with Python, LangChain, and the Google
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
+git clone https://github.com/subhan17/langchain-workflow-hub.git
+cd langchain-workflow-hub
 ```
 
 ### 2. Create and activate a virtual environment
@@ -52,16 +75,18 @@ Run the script from the project root:
 python main.py
 ```
 
-Enter any topic when prompted (e.g., `Python dictionaries`, `HTTP status codes`, `Photosynthesis`), and type `quit` to exit.
+Select a use case (`1–3`) and enter any topic when prompted.
 
 ## Tech Stack
 
 - **Python**
-- **LangChain** (`PromptTemplate`, `LLMChain`, `SequentialChain`)
-- **Google Gemini API** (`gemini-3.5-flash-lite` via `langchain-google-genai`)
+- **LangChain (`langchain-core`)** — `PromptTemplate`, `StrOutputParser`, `RunnablePassthrough`, LCEL (`|`)
+- **Google Gemini API** (`gemini-3.8-flash` via `langchain-google-genai`)
 - **python-dotenv** for environment variable management
 
-## Upcoming Projects
+## Roadmap
 
-- **Next:** LangChain project with **Memory** for context-aware conversations
-- **Following:** LangChain project with **Tools** for external actions
+- [x] **Case 1:** Modern LCEL Sequential Chain (`RunnablePassthrough`)
+- [ ] **Case 2:** Sequential Chain **Without Memory** (stateless multi-turn comparison)
+- [ ] **Case 3:** Sequential Chain **With Memory** (`RunnableWithMessageHistory`)
+- [ ] **Case 4:** Adding **Tools** for external actions
