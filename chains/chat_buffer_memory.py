@@ -39,6 +39,3 @@ def run_chat_buffer_memory(llm):
         response = chat_with_memory.invoke({"input":user_input},config)
         print(f"AI: {response}")
 
-if __name__ == "__main__":
-    from config import get_llm
-    run_chat_buffer_memory(get_llm())

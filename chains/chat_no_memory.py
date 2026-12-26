@@ -18,6 +18,3 @@ def run_chat_no_memory(llm):
         response = chain.invoke({"input": user_input})
         print(f"AI : {response}")
 
-if __name__ == "__main__":
-    from config import get_llm
-    run_chat_no_memory(get_llm())

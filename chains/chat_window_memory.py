@@ -46,6 +46,3 @@ def run_chat_window_memory(llm, k: int = 2):
         response = chat_with_window.invoke({"input": user_input}, config=config)
         print(f"AI: {response}")
 
-if __name__ == "__main__":
-    from config import get_llm
-    run_chat_window_memory(get_llm())
