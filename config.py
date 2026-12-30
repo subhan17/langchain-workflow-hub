@@ -12,6 +12,6 @@ def get_llm()-> ChatGoogleGenerativeAI:
         raise ValueError("GOOGLE_API_KEY not found. Check your .env file.")
 
     return ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
+        model="gemini-3.5-flash-lite",
         google_api_key=api_key,
     )
