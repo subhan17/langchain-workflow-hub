@@ -1,15 +1,23 @@
 # LangChain Workflow Hub (`langchain-workflow-hub`)
 
-A reusable, modular Python project built with **LangChain (LCEL)** and the **Google Gemini API**. It demonstrates how to build clean, multi-step sequential LLM pipelines that work across multiple use cases without deprecated `LLMChain` or `SequentialChain` boilerplate.
+A reusable, modular Python project built with **LangChain (LCEL)**, **LangGraph**, and the **Google Gemini API**. It demonstrates a step-by-step progression from modern sequential LLM pipelines to conversational memory patterns and tool-calling AI agents.
 
-## Built-in Use Cases
+## Implemented Workflows & Modes
 
-1. **Practice Quiz Generator** — Generates beginner-level multiple-choice questions, then produces an answer key with detailed explanations.
-2. **Idea & Summary Generator** — Brainstorms practical ideas on a topic, then synthesizes an executive summary.
+1. **Modern LCEL Sequential (`chains/lcel_sequential.py`)**
+   - **Practice Quiz Generator** — Generates beginner-level multiple-choice questions, then produces an answer key with detailed explanations.
+   - **Idea & Summary Generator** — Brainstorms practical ideas on a topic, then synthesizes an executive summary.
+2. **Chatbot Without Memory (`chains/chat_no_memory.py`)** — Stateless multi-turn chat where each prompt is independent.
+3. **Chatbot With Buffer Memory (`chains/chat_buffer_memory.py`)** — Full conversation history using `RunnableWithMessageHistory` and `MessagesPlaceholder`.
+4. **Chatbot With Window Memory (`chains/chat_window_memory.py`)** — Sliding window memory (`k=2` turns) that retains recent context while dropping older turns.
+5. **AI Agent With Tools & Memory (`chains/agent_with_tools.py`)** — Tool-calling agent built with `create_agent` and LangGraph `InMemorySaver`, equipped with:
+   - **Safe Calculator (`@tool`)** using Python's `ast` module
+   - **DuckDuckGo Web Search** (`ddgs`)
+   - **Wikipedia Lookup** (with custom `User-Agent` and fallback handling)
 
-## How It Works (Modern LCEL Sequential)
+## How Modern LCEL Sequential Works
 
-Instead of legacy `SequentialChain`, each workflow uses LangChain Expression Language (LCEL) with `RunnablePassthrough()`:
+Instead of legacy `SequentialChain`, each sequential workflow uses LangChain Expression Language (LCEL) with `RunnablePassthrough()`:
 
 ```python
 sequential_chain = (
@@ -33,12 +41,16 @@ sequential_chain = (
 langchain-workflow-hub/
 ├── chains/
 │   ├── __init__.py
-│   └── lcel_sequential.py  # Modern LCEL sequential chain builder
-├── config.py               # Loads .env and initializes the shared Gemini LLM
-├── use_cases.py            # Registry of reusable two-step prompt templates
-├── main.py                 # CLI runner for selecting and running use cases
-├── requirements.txt        # Direct project dependencies
-├── .gitignore              # Excludes .env, .venv/, and __pycache__/
+│   ├── lcel_sequential.py      # Modern LCEL sequential chain builder
+│   ├── chat_no_memory.py       # Stateless chatbot
+│   ├── chat_buffer_memory.py   # Full conversation buffer memory
+│   ├── chat_window_memory.py   # Sliding window memory (k=2 turns)
+│   └── agent_with_tools.py     # Tool-calling agent + LangGraph InMemorySaver
+├── config.py                   # Loads .env and initializes the shared Gemini LLM
+├── use_cases.py                # Registry of reusable two-step prompt templates
+├── main.py                     # CLI runner for Modes 1–4
+├── requirements.txt            # Direct project dependencies
+├── .gitignore                  # Excludes .env, .venv/, and __pycache__/
 └── README.md
 ```
 
@@ -70,23 +82,30 @@ GOOGLE_API_KEY=your_google_api_key_here
 
 ## Usage
 
-Run the script from the project root:
+### Run the main CLI menu (Modes 1–4)
 ```bash
 python main.py
 ```
 
-Select a use case (`1–3`) and enter any topic when prompted.
+### Run the Tool-Calling Agent (with Memory)
+```bash
+python -m chains.agent_with_tools
+```
+
+*(You can also run any individual chatbot module directly with `python -m chains.<module_name>`.)*
 
 ## Tech Stack
 
 - **Python**
-- **LangChain (`langchain-core`)** — `PromptTemplate`, `StrOutputParser`, `RunnablePassthrough`, LCEL (`|`)
-- **Google Gemini API** (`gemini-3.8-flash` via `langchain-google-genai`)
+- **LangChain (`langchain`, `langchain-core`, `langchain-community`)** — `PromptTemplate`, `ChatPromptTemplate`, `MessagesPlaceholder`, `RunnablePassthrough`, `RunnableWithMessageHistory`, `@tool`, `create_agent`, LCEL (`|`)
+- **LangGraph** — `InMemorySaver` for short-term agent memory
+- **Google Gemini API** (`gemini-3.5-flash-lite` via `langchain-google-genai`)
+- **Tools:** `ddgs` (DuckDuckGo), `wikipedia`, Python `ast` calculator
 - **python-dotenv** for environment variable management
 
 ## Roadmap
 
 - [x] **Case 1:** Modern LCEL Sequential Chain (`RunnablePassthrough`)
-- [ ] **Case 2:** Sequential Chain **Without Memory** (stateless multi-turn comparison)
-- [ ] **Case 3:** Sequential Chain **With Memory** (`RunnableWithMessageHistory`)
-- [ ] **Case 4:** Adding **Tools** for external actions
+- [x] **Case 2:** Chatbot **Without Memory** (stateless multi-turn comparison)
+- [x] **Case 3:** Chatbot **With Memory** (Buffer & Window Memory)
+- [x] **Case 4:** AI Agent **With Tools & Memory** (Calculator, DuckDuckGo, Wikipedia)
